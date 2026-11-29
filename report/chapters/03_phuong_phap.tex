@@ -97,7 +97,7 @@ Mọi thuật toán dùng chung pipeline \texttt{StandardScaler} $\rightarrow$ \
 \subsubsection{Mô hình CNN-LSTM}
 \label{subsec:cnnlstm_design}
 
-Mô hình đọc 16 khung theo thứ tự thời gian (Bảng~\ref{tab:cnnlstm_arch}). Phần sau CNN (gọi là \emph{phần đầu}) gồm khoảng 3,9 triệu tham số.
+Mô hình được cài đặt bằng PyTorch, với EfficientNet-B0 lấy từ \texttt{torchvision}, và đọc 16 khung theo thứ tự thời gian (Bảng~\ref{tab:cnnlstm_arch}). Phần sau CNN (gọi là \emph{phần đầu}) gồm khoảng 3,9 triệu tham số.
 
 \begin{table}[H]
   \centering
@@ -144,6 +144,8 @@ Sau khi chọn epoch tốt nhất trên fold~0, mỗi biến thể được hu�
 
 \paragraph*{Kiểm tra tính đúng} 156 video public test giống hệt video train (cùng mã MD5). Mọi mô hình phải đoán đúng nhãn train cho gần hết các video này; nếu không, có lỗi lệch thứ tự dòng giữa đặc trưng và manifest. Phép kiểm tra chỉ để phát hiện lỗi, dự đoán không bị thay bằng nhãn train.
 
+\paragraph*{Theo dõi thí nghiệm} Cấu hình, đường cong huấn luyện và chỉ số của mỗi lần chạy được ghi lại bằng Weights \& Biases, đồng thời lưu ở các tệp \texttt{history.csv} và \texttt{summary.json} trong thư mục \texttt{output/} của từng notebook.
+
 % =====================================================================
 \subsection{Thiết kế ứng dụng demo}
 \label{subsec:demo_design}
@@ -166,31 +168,21 @@ Sau khi chọn epoch tốt nhất trên fold~0, mỗi biến thể được hu�
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=\textwidth]{image/demo/demo_nhan_dien.png}
+  \includegraphics[width=0.78\textwidth]{image/demo/demo_nhan_dien.png}
   \caption{Trang Nhận diện: chọn video mẫu và kết quả nhận diện với video \textit{Rẽ trái}.}
   \label{fig:demo_recognize}
 \end{figure}
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=\textwidth]{image/demo/demo_giai_thich.png}
+  \includegraphics[width=0.78\textwidth]{image/demo/demo_giai_thich.png}
   \caption{Phần giải thích kết quả: các bước xử lý, thông tin về từ được dự đoán và trọng số attention của 16 khung.}
   \label{fig:demo_explain}
 \end{figure}
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=\textwidth]{image/demo/demo_tu_dien.png}
+  \includegraphics[width=0.78\textwidth]{image/demo/demo_tu_dien.png}
   \caption{Trang Từ điển 100 từ.}
   \label{fig:demo_dictionary}
 \end{figure}
-
-\subsection{Công cụ và môi trường}
-\label{subsec:tools}
-
-\begin{itemize}
-  \item \textbf{Ngôn ngữ và thư viện}: Python; \texttt{pandas}, \texttt{numpy}, \texttt{OpenCV} (đọc video, xử lý dữ liệu); \texttt{scikit-learn}~\cite{sklearn} (pipeline, PCA, các thuật toán cổ điển, tìm siêu tham số, chỉ số); PyTorch và \texttt{torchvision} (EfficientNet-B0, CNN-LSTM); \texttt{matplotlib} (trực quan hoá); Streamlit (ứng dụng demo).
-  \item \textbf{Phần cứng}: Kaggle Notebook với GPU NVIDIA Tesla T4 cho trích xuất đặc trưng và huấn luyện CNN-LSTM; máy tính cá nhân cho các thuật toán cổ điển và trích xuất đặc trưng tinh chỉnh.
-  \item \textbf{Theo dõi thí nghiệm}: Weights \& Biases, các tệp \texttt{history.csv}, \texttt{summary.json} trong thư mục output của mỗi notebook.
-  \item \textbf{Quản lý mã nguồn}: GitHub, kèm \texttt{README.md} và \texttt{requirements.txt}.
-\end{itemize}

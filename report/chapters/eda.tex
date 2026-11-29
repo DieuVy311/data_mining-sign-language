@@ -151,41 +151,7 @@ Mục này trình bày kết quả phân tích khám phá dữ liệu (\textit{E
 \subsubsection{Chất lượng dữ liệu}
 \label{subsec:eda_quality}
 
-\paragraph{Script và cách thực hiện}
-\begin{itemize}
-  \item \textbf{Script:} bốn script trong \texttt{02\_data\_quality/}, chạy theo thứ tự: \edafile{02\_data\_quality}{01\_integrity\_missing.py}, \edafile{02\_data\_quality}{02\_duplicates.py}, \edafile{02\_data\_quality}{03\_frame\_scan.py}, \edafile{02\_data\_quality}{04\_frame\_quality\_summary.py}. Kiểm tra bằng mắt dùng \edafile{07\_visual\_inspection}{02\_flagged\_videos.py}.
-  \item \textbf{Cách khai thác dữ liệu:} 
-  
-  (i) \emph{Giá trị thiếu và lỗi đọc:} \texttt{01\_integrity\_missing.py} đếm ô trống (\texttt{isna}) theo cột và theo tập, đếm video có 0 khung, FPS hoặc kích thước bằng 0, rồi liệt kê các tệp có giá trị phi lý theo ngưỡng tuyệt đối (dưới 10~KB, dưới 16 khung, FPS dưới 5). 
-  
-  (ii) \emph{Trùng lặp:} \texttt{02\_duplicates.py} đọc toàn bộ byte của từng tệp, tính \texttt{hashlib.md5} một lần và lưu vào \texttt{file\_hashes.csv}; hai tệp cùng mã băm là cùng nội dung. Gom nhóm theo mã băm để đếm bản sao, tìm nhóm có nhiều hơn một nhãn (xung đột nhãn), lấy giao các tập mã băm giữa train, public test, private test, rồi giữ một tệp cho mỗi mã băm và đếm lại số video mỗi lớp. 
-  
-  (iii) \emph{Khung đơn sắc:} \texttt{03\_frame\_scan.py} giải mã \emph{từng} khung bằng \texttt{cap.read()}, tính độ lệch chuẩn điểm ảnh của từng kênh màu và coi khung là đơn sắc khi giá trị lớn nhất nhỏ hơn 3; đồng thời đếm số khung đơn sắc liên tiếp ở đầu video và tính độ chuyển động là trung bình $|f_t-f_{t-1}|$ trên ảnh xám. \texttt{04\_frame\_quality\_summary.py} đối chiếu số khung đọc được với metadata, bỏ các bản sao \texttt{\_N}, phân loại vị trí khung đơn sắc (đầu, cuối, giữa, toàn bộ) và mô phỏng việc lấy $T=16$ khung bằng \texttt{np.linspace} để đếm số khung đơn sắc bị lấy trúng. 
-  
-  (iv) \emph{Kiểm tra bằng mắt:} \texttt{02\_flagged\_videos.py} \emph{tự chọn} video cần xem từ kết quả hai bước trên, không dùng danh sách chọn tay. Tiêu chí chọn gồm: 6 video có tỷ lệ khung đơn sắc cao nhất trong số các video có từ 50\% khung đơn sắc trở lên; mọi video thuộc nhóm MD5 nằm ở hơn một lớp; một ví dụ cho mỗi dạng xuất hiện khung đơn sắc. Ngoại lai theo quy tắc Tukey được tính ở bước đơn biến (Mục~\ref{subsec:eda_uni}).
-  \item \textbf{Đầu ra:} \texttt{integrity\_summary.txt}, \texttt{file\_hashes.csv}, \texttt{dups\_summary.txt}, \texttt{dedup\_summary.txt}, \texttt{class\_counts\_train\_unique\_vs\_all.csv}, \texttt{video\_quality\_flags.csv}, \texttt{solid\_frame\_summary.txt}, \texttt{class\_solid\_frame\_ratio.csv}; ở bước kiểm tra bằng mắt là \texttt{flagged\_videos\_info.txt}, \texttt{flagged\_videos\_check.png}, \texttt{solid\_frame\_patterns.png}.
-\end{itemize}
-
-Nhóm kiểm tra chất lượng dữ liệu theo các khía cạnh: giá trị thiếu, bản ghi trùng lặp, khung hình đơn sắc/video rỗng, giá trị ngoại lai, nhiễu nhãn và trùng lặp giữa các tập. Bảng~\ref{tab:eda_quality} tóm tắt các vấn đề phát hiện được.
-
-\begin{table}[H]
-  \centering
-  \caption{Tóm tắt các vấn đề chất lượng dữ liệu.}
-  \label{tab:eda_quality}
-  \small
-  \begin{tabular}{@{}p{0.26\textwidth}p{0.36\textwidth}p{0.30\textwidth}@{}}
-    \toprule
-    \textbf{Vấn đề} & \textbf{Số lượng} & \textbf{Ví dụ} \\
-    \midrule
-    Bản sao hậu tố \texttt{\_N} trong train & 1.069 tệp giống hệt bản gốc; còn 2.776 video duy nhất & \texttt{127824.mp4}, \texttt{127824\_1.mp4}, \texttt{127824\_2.mp4} \\
-    Video có khung đơn sắc (train) & 758/3.875 tệp; 565/2.776 video duy nhất (20,4\%), ở 78/100 lớp & \texttt{Thất lạc/708519}, \texttt{Bộ y tế/523389} \\
-    Video rỗng hoàn toàn & 2 video gốc (4 tệp kể cả bản sao) & \texttt{Biết/214576}, \texttt{Khai báo/885339} \\
-    Nhiễu nhãn (cùng nội dung, khác lớp) & 2 nhóm nội dung, 5 tệp & \textit{Chậm lại} $\leftrightarrow$ \textit{Chào} \\
-    Trùng train $\rightarrow$ public test & 157 video public giống hệt video train & -- \\
-    Trùng public $\leftrightarrow$ private & 896 video & -- \\
-    \bottomrule
-  \end{tabular}
-\end{table}
+Nhóm kiểm tra chất lượng dữ liệu theo các khía cạnh: giá trị thiếu, bản ghi trùng lặp, khung hình đơn sắc/video rỗng, giá trị ngoại lai, nhiễu nhãn và trùng lặp giữa các tập. Các vấn đề phát hiện được trình bày dưới đây và được tổng hợp cùng khuyến nghị xử lý ở Bảng~\ref{tab:eda_reco}.
 
 \paragraph{Giá trị thiếu và lỗi đọc} Bảng metadata không có giá trị thiếu ở bất kỳ thuộc tính nào (nhãn \texttt{cls} chỉ trống ở hai tập test vì các tập này vốn không có nhãn). Mọi video đều mở và giải mã được, và ở cả 8.364 video, số khung giải mã thực tế khớp với số khung ghi trong metadata. Như vậy không có vấn đề về tệp hỏng hay nhãn bị thiếu ở tập train.
 
@@ -240,13 +206,6 @@ Sáu hàng đầu của Hình~\ref{fig:eda_suspicious} là các video có tỷ l
 % =====================================================================
 \subsubsection{Phân tích đơn biến}
 \label{subsec:eda_uni}
-
-\paragraph{Script và cách thực hiện}
-\begin{itemize}
-  \item \textbf{Script:} \edafile{03\_univariate}{01\_numeric\_attributes.py}.
-  \item \textbf{Cách khai thác dữ liệu:} với mỗi thuộc tính số (\texttt{frames}, \texttt{fps}, \texttt{dur}, \texttt{size\_kb}), script tính \texttt{groupby(\textquotesingle split\textquotesingle).describe()} (trung bình, độ lệch chuẩn, min, các tứ phân vị, max), hệ số lệch (\textit{skewness}) và các giá trị phổ biến nhất. Ngoại lai được xác định theo quy tắc Tukey với ngưỡng tính trên train rồi áp lên cả ba tập. Script vẽ histogram của từng thuộc tính cho ba tập trên cùng trục; histogram FPS và dung lượng dùng mật độ (\texttt{density=True}) để so sánh được các tập có kích thước khác nhau.
-  \item \textbf{Đầu ra:} \texttt{desc\_by\_split.csv} (Bảng~\ref{tab:eda_desc}), \texttt{univariate\_summary.txt}, \texttt{frames\_hist\_by\_split.png}, \texttt{fps\_hist\_by\_split.png}, \texttt{filesize\_hist\_by\_split.png}.
-\end{itemize}
 
 Mục này khảo sát phân phối của từng thuộc tính số: số khung hình, FPS, thời lượng và dung lượng, tính trên từng tập (Bảng~\ref{tab:eda_desc}). Độ phân giải đã được trình bày ở Bảng~\ref{tab:eda_res}.
 
@@ -315,13 +274,6 @@ Mục này khảo sát phân phối của từng thuộc tính số: số khung 
 \subsubsection{Phân tích biến mục tiêu}
 \label{subsec:eda_class}
 
-\paragraph{Script và cách thực hiện}
-\begin{itemize}
-  \item \textbf{Script:} \edafile{04\_target\_analysis}{01\_class\_distribution.py}.
-  \item \textbf{Cách khai thác dữ liệu:} lọc các dòng của tập train trong \texttt{video\_metadata.csv}, đếm số video mỗi nhãn bằng \texttt{value\_counts()}, sau đó tính trung bình, trung vị, độ lệch chuẩn, tỷ lệ lớp lớn nhất/nhỏ nhất và số lớp có không quá 25 hoặc từ 50 video trở lên. Số video mỗi lớp sau khử trùng lặp lấy từ \texttt{class\_counts\_train\_unique\_vs\_all.csv} của bước \texttt{02\_data\_quality}.
-  \item \textbf{Đầu ra:} \texttt{class\_summary.txt}, \texttt{class\_counts\_train.csv}, \texttt{class\_distribution\_all.png}, \texttt{class\_top\_bottom10.png}, \texttt{samples\_per\_class\_hist.png}.
-\end{itemize}
-
 Nhóm dùng \texttt{value\_counts()} trên cột nhãn của tập \texttt{train} để đếm số video mỗi lớp, rồi vẽ biểu đồ cho cả 100 lớp (Hình~\ref{fig:eda_class_dist}), 10 lớp nhiều nhất/ít nhất (Hình~\ref{fig:eda_top_bottom}) và histogram số video mỗi lớp (Hình~\ref{fig:eda_spc_hist}).
 
 \begin{figure}[H]
@@ -381,13 +333,6 @@ Các con số trên tính trên tệp gốc, \emph{chưa} khử trùng lặp.
 \subsubsection{Phân tích hai biến và đa biến}
 \label{subsec:eda_multi}
 
-\paragraph{Script và cách thực hiện}
-\begin{itemize}
-  \item \textbf{Script:} \edafile{05\_bivariate\_multivariate}{01\_correlation\_and\_label\_association.py}.
-  \item \textbf{Cách khai thác dữ liệu:} ghép \texttt{video\_metadata.csv} với \texttt{video\_quality\_flags.csv} theo khoá (tập, lớp, tên tệp); bỏ các bản sao \texttt{\_N} để chỉ giữ 2.776 video duy nhất của train. Tính ma trận tương quan Pearson và Spearman (tương quan hạng, ít nhạy với ngoại lai) giữa các thuộc tính số; với từng thuộc tính, chia giá trị theo 100 lớp rồi chạy kiểm định Kruskal--Wallis (\texttt{scipy.stats.kruskal}) và tính $\eta^2 = SS_{\text{giữa lớp}}/SS_{\text{tổng}}$. Trung vị và tứ phân vị FPS của từng lớp được sắp xếp tăng dần để vẽ.
-  \item \textbf{Đầu ra:} \texttt{multivariate\_summary.txt}, \texttt{corr\_heatmap.png}, \texttt{fps\_by\_class.png}, \texttt{size\_vs\_solid.png}.
-\end{itemize}
-
 Vì dữ liệu video không có đặc trưng dạng bảng, phân tích hai biến và đa biến tập trung vào mối quan hệ giữa các thuộc tính metadata với nhau và với nhãn lớp. Để tránh bản sao làm lệch kết quả, các phép tính dưới đây dùng 2.776 video duy nhất của tập train.
 
 \paragraph{Tương quan giữa các thuộc tính} Hình~\ref{fig:eda_corr} cho thấy hệ số tương quan Pearson giữa số khung, FPS, dung lượng, tỷ lệ khung đơn sắc và độ chuyển động. (Thời lượng không đưa vào vì $\texttt{dur}=\texttt{frames}/\texttt{fps}$ nên phụ thuộc hoàn toàn vào hai biến còn lại.) Hầu hết các cặp có tương quan yếu ($|r|<0{,}35$); hai quan hệ rõ nhất là dung lượng -- tỷ lệ khung đơn sắc ($r\approx-0{,}45$; Spearman $\rho\approx-0{,}51$) và FPS -- chuyển động ($r\approx-0{,}34$; $\rho\approx-0{,}30$). Tương quan Spearman cho cùng chiều và độ lớn tương tự, nên các quan hệ này không phải do ngoại lai tạo ra. Quan hệ đầu là hợp lý: khung đơn sắc nén rất nhỏ nên video chứa nhiều khung đơn sắc có dung lượng thấp (Hình~\ref{fig:eda_size_solid}). Quan hệ sau cho thấy video có FPS thấp (clip gốc dài hơn) có độ chuyển động giữa các khung liên tiếp lớn hơn. Số khung gần như không liên quan tới các biến khác vì hầu như không đổi.
@@ -424,13 +369,6 @@ Vì dữ liệu video không có đặc trưng dạng bảng, phân tích hai bi
 % =====================================================================
 \subsubsection{So sánh phân phối giữa các tập}
 \label{subsec:eda_shift}
-
-\paragraph{Script và cách thực hiện}
-\begin{itemize}
-  \item \textbf{Script:} \edafile{06\_split\_comparison}{01\_split\_shift.py}.
-  \item \textbf{Cách khai thác dữ liệu:} với train chỉ giữ video duy nhất, để các bản sao không làm lệch phân phối. Với mỗi thuộc tính (\texttt{frames}, \texttt{fps}, \texttt{dur}, \texttt{size\_kb}, \texttt{motion}), script tính trung vị từng tập và chạy kiểm định Kolmogorov--Smirnov hai mẫu (\texttt{scipy.stats.ks\_2samp}) cho từng cặp tập. Thống kê $D$ là khoảng cách lớn nhất giữa hai hàm phân phối tích luỹ thực nghiệm (ECDF); $D$ càng lớn thì hai phân phối càng khác nhau. Script cũng tính tỷ lệ video có khung đơn sắc ở từng tập và số video trùng nội dung giữa các tập (theo \texttt{file\_hashes.csv}). Ngưỡng ngoại lai trên của dung lượng (167~KB, tính từ train) lấy từ bước đơn biến.
-  \item \textbf{Đầu ra:} \texttt{split\_shift\_summary.txt}, \texttt{ecdf\_by\_split.png}.
-\end{itemize}
 
 Nhóm so sánh phân phối các thuộc tính giữa ba tập trên cùng trục (Bảng~\ref{tab:eda_desc}, Bảng~\ref{tab:eda_ks}, Hình~\ref{fig:eda_ecdf}) để tìm dấu hiệu khác biệt miền (\textit{Domain Shift}).
 
@@ -508,6 +446,6 @@ Bảng~\ref{tab:eda_reco} tổng hợp các vấn đề phát hiện được, b
   \end{tabular}
 \end{table}
 
-Tóm lại, bộ dữ liệu có định dạng rất đồng nhất (100\% video $224\times224$, gần như đều 30 khung), nên khâu đọc và lấy mẫu khung đơn giản. Tuy nhiên dữ liệu huấn luyện có ba vấn đề cần xử lý trước khi huấn luyện: mất cân bằng lớp, khoảng 28\% tệp là bản sao gây nguy cơ rò rỉ dữ liệu, và khoảng 20\% video chứa khung đơn sắc vốn không xuất hiện ở dữ liệu kiểm tra. Đây là những yếu tố có thể khiến điểm validation cao hơn đáng kể so với điểm thực tế trên tập kiểm tra nếu không được xử lý.
+Tóm lại, dữ liệu có định dạng rất đồng nhất nên khâu đọc và lấy mẫu khung đơn giản, nhưng tập train có ba vấn đề phải xử lý trước khi huấn luyện: bản sao gây rò rỉ dữ liệu, khung đơn sắc chỉ có ở train và mất cân bằng lớp.
 
 \paragraph{Hạn chế của phân tích} FPS và thời lượng đọc từ metadata của container nên có thể không phản ánh tốc độ quay thực. Ngưỡng độ lệch chuẩn $<3$ chỉ phát hiện khung đơn sắc hoàn toàn, chưa phát hiện khung mờ hoặc chỉ có nền. Nhóm chưa định lượng sự khác biệt về người ký và bối cảnh giữa train và test, chưa xác định được nguyên nhân FPS liên hệ với nhãn, và chưa xác định được nhãn đúng cho các video xung đột.

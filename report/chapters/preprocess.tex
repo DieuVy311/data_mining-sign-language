@@ -229,29 +229,6 @@ Khi suy luận, mỗi video kiểm tra đi qua đúng các bước 5, 6 và 7 nh
 \subsubsection{Kết quả và đầu ra}
 \label{subsec:pp_output}
 
-Bảng~\ref{tab:pp_outputs} liệt kê các tệp do notebook tạo ra trong thư mục \texttt{processing/output/}. Các mô hình chỉ cần \texttt{preprocess.py}, \texttt{manifest\_clean.csv}, \texttt{test\_manifest.csv} và \texttt{class\_weights.csv} (vài trăm KB) cùng tệp dữ liệu gốc, không cần chạy lại bước làm sạch.
-
-\begin{table}[H]
-  \centering
-  \caption{Các tệp đầu ra của bước tiền xử lý.}
-  \label{tab:pp_outputs}
-  \small
-  \begin{tabular}{@{}p{0.3\textwidth}p{0.62\textwidth}@{}}
-    \toprule
-    \textbf{Tệp} & \textbf{Nội dung} \\
-    \midrule
-    \texttt{manifest\_clean.csv} & 2.772 video train sạch: lớp, nhãn số, tên tệp, đường dẫn, MD5, số khung, số khung hợp lệ, chỉ số khung hợp lệ (\texttt{valid\_idx}), phần (\texttt{fold}) \\
-    \texttt{removed.csv} & 1.103 tệp bị loại, kèm bước và lý do \\
-    \texttt{test\_manifest.csv} & 4.489 video kiểm tra: tập, tên tệp, MD5, \texttt{dup\_of\_train} \\
-    \texttt{class\_weights.csv} & Trọng số 100 lớp tính trên tập huấn luyện \\
-    \texttt{processing\_summary.csv} & Số video còn lại sau từng bước (Bảng~\ref{tab:pp_flow}) \\
-    \texttt{class\_counts\_before\_after.csv} & Số video mỗi lớp trước và sau làm sạch \\
-    \texttt{processing\_config.json} & Tham số đã dùng (\texttt{SEED}, số phần, $T$, ngưỡng đơn sắc) \\
-    \texttt{figures/} & Các hình trong mục này \\
-    \bottomrule
-  \end{tabular}
-\end{table}
-
-Tóm lại, sau tiền xử lý tập train không còn bản sao, video rỗng hay nhãn mâu thuẫn; không video nào còn khung đơn sắc trong chuỗi đầu vào; tập kiểm định đủ 100 lớp và không chứa video trùng với tập huấn luyện. Các bước này xử lý cả ba vấn đề chính mà EDA đã nêu: bản sao gây rò rỉ dữ liệu, khung đơn sắc chỉ có ở train và mất cân bằng lớp.
+Các tệp đầu ra nằm trong thư mục \texttt{processing/output/} (Phụ lục~\ref{app:repo}). Các mô hình chỉ cần \texttt{preprocess.py}, \texttt{manifest\_clean.csv}, \texttt{test\_manifest.csv} và \texttt{class\_weights.csv} cùng dữ liệu gốc, không cần chạy lại bước làm sạch. Sau tiền xử lý, tập train không còn bản sao, video rỗng hay nhãn mâu thuẫn, không chuỗi đầu vào nào chứa khung đơn sắc, và tập kiểm định đủ 100 lớp, không trùng với tập huấn luyện.
 
 \paragraph{Hạn chế} Nhóm chưa xác định được nhãn đúng cho hai nội dung xung đột nên phải bỏ chúng, làm giảm 5 tệp dữ liệu có thể hữu ích. Ngưỡng đơn sắc chỉ phát hiện khung một màu hoàn toàn, chưa phát hiện khung mờ hoặc khung chỉ có nền. Khử trùng lặp bằng MD5 chỉ tìm được bản sao giống hệt từng byte, không tìm được video gần giống nhau (ví dụ cùng cảnh nhưng nén lại). Cuối cùng, tập kiểm định chỉ có 1--10 video mỗi lớp, nên F1 của từng lớp riêng lẻ trên tập này còn dao động lớn.
