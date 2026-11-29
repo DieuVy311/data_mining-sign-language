@@ -148,14 +148,42 @@ Sau khi chọn epoch tốt nhất trên fold~0, mỗi biến thể được hu�
 \subsection{Thiết kế ứng dụng demo}
 \label{subsec:demo_design}
 
-% TODO: cập nhật theo ứng dụng thực tế sau khi hoàn thành demo/
-Ứng dụng web viết bằng Streamlit cho phép người dùng tải lên một video ký hiệu và nhận kết quả nhận diện. Luồng xử lý dùng lại đúng các hàm của \texttt{processing/preprocess.py} và mô hình CNN-LSTM giai đoạn B, nên dữ liệu ở bước demo được xử lý giống hệt lúc huấn luyện:
+Ứng dụng web viết bằng Streamlit (thư mục \texttt{demo/}), chạy bằng lệnh \texttt{streamlit run demo/app.py}. Ứng dụng dùng mô hình CNN-LSTM giai đoạn B và gọi lại đúng các hàm của \texttt{processing/preprocess.py}, nên video ở bước demo được xử lý giống hệt lúc huấn luyện. Khi chạy thử trên 8 video public test, dự đoán của ứng dụng trùng khớp hoàn toàn với tệp nộp bài của notebook. Ứng dụng gồm ba trang.
+
+\paragraph*{Nhận diện (Hình~\ref{fig:demo_recognize}, \ref{fig:demo_explain})} Người dùng tải lên một video (\texttt{.mp4}, \texttt{.avi}, \texttt{.mov}, \texttt{.mkv}) hoặc chọn một trong bảy video mẫu lấy từ fold~0, gồm năm video được đoán đúng và hai ca nhầm điển hình (\textit{Rẽ phải} $\rightarrow$ \textit{Rẽ trái}, \textit{Mua} $\rightarrow$ \textit{Sử dụng}). Với mỗi video, ứng dụng:
 \begin{enumerate}
-  \item Người dùng tải video (\texttt{.mp4}, \texttt{.avi}, \texttt{.mov}) hoặc chọn video mẫu.
-  \item Ứng dụng bỏ khung đơn sắc, lấy đều 16 khung, chuẩn hoá ImageNet.
-  \item Mô hình trả về 5 từ có xác suất cao nhất cùng xác suất tương ứng.
-  \item Ứng dụng hiển thị các khung đã lấy mẫu kèm trọng số attention của từng khung, cho biết khung nào ảnh hưởng nhiều nhất đến quyết định.
+  \item bỏ khung đơn sắc, lấy đều 16 khung, chuẩn hoá ImageNet rồi đưa qua mô hình;
+  \item hiển thị từ được dự đoán, mức độ tin cậy, 5 từ có xác suất cao nhất và, với video mẫu, đối chiếu với nhãn thật;
+  \item trình bày các bước xử lý của chính video đó (số khung, số khung đơn sắc bị loại);
+  \item cho biết F1, precision và số video huấn luyện của từ được dự đoán, cùng các cặp từ hay nhầm với nó trên fold~0;
+  \item hiển thị 16 khung đưa vào mô hình kèm trọng số attention; ba khung có trọng số lớn nhất được làm nổi bật, cho biết mô hình dựa vào giai đoạn nào của động tác;
+  \item lưu lịch sử các video đã nhận diện trong phiên, cho phép tải về dạng CSV.
 \end{enumerate}
+
+\paragraph*{Từ điển 100 từ (Hình~\ref{fig:demo_dictionary})} Mỗi từ có số video huấn luyện, F1 trên fold~0 và các từ hay bị nhầm; người dùng tìm kiếm, lọc theo mức F1, sắp xếp và xem một video ví dụ của từng từ. Thông tin nhầm lẫn được tính từ dự đoán của CNN-LSTM B trên 555 video fold~0.
+
+\paragraph*{So sánh mô hình} Trình bày lại Macro-F1 của 11 mô hình trên fold~0 và tập private test (Bảng~\ref{tab:res_private}) cùng các chỉ số khác trên fold~0.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{image/demo/demo_nhan_dien.png}
+  \caption{Trang Nhận diện: chọn video mẫu và kết quả nhận diện với video \textit{Rẽ trái}.}
+  \label{fig:demo_recognize}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{image/demo/demo_giai_thich.png}
+  \caption{Phần giải thích kết quả: các bước xử lý, thông tin về từ được dự đoán và trọng số attention của 16 khung.}
+  \label{fig:demo_explain}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{image/demo/demo_tu_dien.png}
+  \caption{Trang Từ điển 100 từ.}
+  \label{fig:demo_dictionary}
+\end{figure}
 
 \subsection{Công cụ và môi trường}
 \label{subsec:tools}

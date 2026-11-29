@@ -21,8 +21,7 @@
     (2) & Trích xuất đặc trưng & Hai bộ đặc trưng EfficientNet-B0 (đóng băng, tinh chỉnh), ba cách gộp theo thời gian \\
     (3) & Năm mô hình (bốn thuật toán cổ điển và CNN-LSTM), có tìm siêu tham số & Logistic Regression (baseline), kNN, SVM tuyến tính với GridSearchCV, Random Forest với RandomizedSearchCV, cross-validation 4 fold; CNN-LSTM ba biến thể \\
     (4) & Đánh giá nhiều chỉ số; Macro-F1 private $\ge0{,}6$ & Sáu chỉ số trên fold~0; 11 mô hình được chấm trên tập private; tốt nhất CNN-LSTM B đạt \textbf{0,687}, Logistic Regression trên đặc trưng tinh chỉnh đạt 0,662 \\
-    (5) & Diễn giải và ứng dụng & Mức độ quan trọng hoán vị theo nhóm đặc trưng, F1 từng lớp, các cặp hay nhầm; ứng dụng Streamlit % TODO: cập nhật khi hoàn thành demo
-    \\
+    (5) & Diễn giải và ứng dụng & Mức độ quan trọng hoán vị theo nhóm đặc trưng, F1 từng lớp, các cặp hay nhầm; ứng dụng Streamlit ba trang (nhận diện video kèm top-5 và attention, từ điển 100 từ, so sánh mô hình) \\
     \bottomrule
   \end{tabular}
 \end{table}
