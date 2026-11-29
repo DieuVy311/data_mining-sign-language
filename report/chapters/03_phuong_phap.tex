@@ -33,7 +33,7 @@
 \subsection{Thu thập dữ liệu}
 \label{subsec:data_source}
 
-Nhóm sử dụng bộ dữ liệu công khai của cuộc thi \textit{Olympic Trí tuệ Nhân tạo Sinh viên 2025 -- Vòng Sơ loại}~\cite{ptit2025} do Khoa Trí tuệ Nhân tạo, Học viện Công nghệ Bưu chính Viễn thông (PTIT) tổ chức, tải từ nền tảng AIChallenge của PTIT. Bộ dữ liệu gồm thư mục \texttt{train/} (mỗi lớp một thư mục con), hai thư mục \texttt{public\_test/} và \texttt{private\_test/} không có nhãn, cùng tệp \texttt{label\_mapping.pkl} ánh xạ 100 tên lớp sang chỉ số 0--99. Nhãn của hai tập kiểm tra do ban tổ chức giữ; nhóm nộp tệp dự đoán lên nền tảng để được chấm Macro-F1 (Mục~\ref{subsec:eval_design}). Các thuộc tính mô tả video (số khung, FPS, độ phân giải, dung lượng, mã băm\ldots) được nhóm tự trích xuất bằng OpenCV như trình bày ở mục tiếp theo.
+Nhóm sử dụng bộ dữ liệu công khai của cuộc thi \textit{Olympic Trí tuệ Nhân tạo Sinh viên 2025 -- Vòng Sơ loại}~\cite{ptit2025} do Khoa Trí tuệ Nhân tạo, Học viện Công nghệ Bưu chính Viễn thông (PTIT) tổ chức, tải từ nền tảng AIChallenge của PTIT. Bộ dữ liệu gồm thư mục \texttt{train/} (mỗi lớp một thư mục con), hai thư mục \texttt{public\_test/} và \texttt{private\_test/} không có nhãn, cùng tệp \texttt{label\_mapping.pkl} ánh xạ 100 tên lớp sang chỉ số 0--99. Nhãn của hai tập kiểm tra do ban tổ chức giữ; nhóm nộp tệp dự đoán lên nền tảng để được chấm Macro-F1 (Mục~\ref{subsec:eval_design}). Hệ thống đánh giá: \url{https://aichallenge.ptit.edu.vn/competitions/77/}. Các thuộc tính mô tả video (số khung, FPS, độ phân giải, dung lượng, mã băm\ldots) được nhóm tự trích xuất bằng OpenCV như trình bày ở mục tiếp theo.
 
 % 3.3 – Phân tích khám phá dữ liệu (EDA)
 \input{chapters/eda}
