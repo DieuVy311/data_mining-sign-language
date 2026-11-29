@@ -69,15 +69,16 @@ def class_table() -> pd.DataFrame:
     rep = read_csv(ROOT / 'models' / 'cnn_lstm' / 'output' / 'fold0_report_B.csv').assign(cls=lambda d: d['class'].map(nfc))
     pred = read_csv(ASSETS / 'fold0_pred.csv')
     wrong = pred[pred.cls != pred.pred]
+    pairs = wrong.groupby(['cls', 'pred']).size().sort_values(ascending=False)
     confused = {}
-    for a, b in list(zip(wrong.cls, wrong.pred)) + list(zip(wrong.pred, wrong.cls)):
-        confused.setdefault(a, {}).setdefault(b, 0)
-        confused[a][b] += 1
+    for (true, guess), n in pairs.items():
+        confused.setdefault(true, []).append((true, guess, int(n)))
+        confused.setdefault(guess, []).append((true, guess, int(n)))
     example = man.sort_values(['fold', 'file']).groupby('cls').first()
     df = (rep[['label_idx', 'cls', 'precision', 'recall', 'f1-score', 'support']]
           .rename(columns={'f1-score': 'f1', 'support': 'n_fold0'})
           .merge(man.groupby('cls').size().rename('n_train'), on='cls'))
-    df['confused'] = df.cls.map(lambda c: sorted(confused.get(c, {}).items(), key=lambda t: -t[1]))
+    df['confused'] = df.cls.map(lambda c: sorted(confused.get(c, []), key=lambda t: -t[2]))
     df['example'] = df.cls.map(lambda c: example.loc[c, 'file'])
     return df.set_index('cls')
 
@@ -145,7 +146,9 @@ def confidence_badge(p: float) -> str:
 
 
 def confused_text(items, k=3) -> str:
-    return ', '.join(f'<b>{c}</b> ({n})' for c, n in items[:k]) if items else 'không có trên fold 0'
+    if not items:
+        return 'không có trên tập kiểm định'
+    return ' · '.join(f'{t} → {g} ({n} video)' for t, g, n in items[:k])
 
 
 def hero():
@@ -202,8 +205,7 @@ def word_card(cls: str, info: pd.Series) -> str:
   <div class="fact"><div class="v">{info.n_train}</div><div class="l">video huấn luyện của từ này</div></div>
   <div class="fact"><div class="v">{info.precision:.0%}</div><div class="l">lần đoán “{cls}” là đúng (precision)</div></div>
 </div>
-<p class="muted" style="margin:10px 0 0">Hay bị nhầm với: {confused_text(info.confused)}.
-Số trong ngoặc là số video nhầm theo cả hai chiều trên tập kiểm định.</p>"""
+<p class="muted" style="margin:10px 0 0"><b>Hay bị nhầm:</b> {confused_text(info.confused)}</p>"""
 
 
 def show_result(res, name: str, true_label: str | None = None):
